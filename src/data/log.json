@@ -1,22 +1,44 @@
 {
   "resources": [
     {
+      "slug": "cs50x",
+      "subject": "Computer Science",
       "title": "CS50x",
+      "catalogTitle": "CS50x: Introduction to Computer Science",
       "kind": "Course",
-      "stage": "Week 0: Scratch (latest notes)",
-      "href": "/library/cs50x/",
+      "credit": "Harvard University, 2026",
+      "source": "https://cs50.harvard.edu/x/2026/",
+      "sourceTitle": "CS50’s Introduction to Computer Science",
+      "author": "David J. Malan, Harvard University",
+      "active": true,
       "artifacts": [
-        {
-          "title": "Week 0: Scratch",
-          "kind": "Notes",
-          "href": "/library/cs50x/week-0/"
-        },
         {
           "title": "Dino Run",
           "kind": "Scratch project",
-          "href": "https://scratch.mit.edu/projects/1454805589"
+          "href": "https://scratch.mit.edu/projects/1454805589",
+          "description": "My Scratch game inspired by Google Chrome’s Dinosaur Game."
         }
       ]
+    },
+    {
+      "slug": "mit-6-006",
+      "subject": "Computer Science",
+      "title": "MIT 6.006",
+      "catalogTitle": "MIT 6.006: Introduction to Algorithms",
+      "kind": "Course",
+      "credit": "MIT OpenCourseWare, Spring 2020",
+      "source": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
+      "author": "Erik Demaine, Jason Ku, and Justin Solomon"
+    },
+    {
+      "slug": "linear-algebra-done-right",
+      "subject": "Mathematics",
+      "title": "Linear Algebra Done Right",
+      "kind": "Book",
+      "credit": "Sheldon Axler, 4th edition (2024)",
+      "source": "https://linear.axler.net/",
+      "sourceTitle": "Author’s book site",
+      "author": "Sheldon Axler"
     }
   ],
   "studyDays": {}

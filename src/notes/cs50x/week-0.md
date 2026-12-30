@@ -1,17 +1,15 @@
 ---
-layout: ../../../layouts/StudyNote.astro
 title: "Week 0: Scratch"
-course: CS50x
-coursePath: /library/cs50x/
+studyDays: ["2026-12-28", "2026-12-29"]
 ---
 
 Computer science is the study of information. Computational thinking is a way of solving problems.
 
-## The language of computers
+## Binary numbers
 
 ### Counting on one hand
 
-- **Unary (base 1)** uses one symbol. Raise one finger for each count, up to 5.
+- **Unary (base 1)** uses one symbol. I raise one finger for each count, up to 5.
 - **Binary (base 2)** uses `0` and `1`. Each finger can be down or up. With five fingers, I can count from 0 to 31.
 - **Decimal (base 10)** uses the digits `0` through `9`.
 
@@ -22,7 +20,7 @@ Computer science is the study of information. Computational thinking is a way of
 | `010` | 2 | `110` | 6 |
 | `011` | 3 | `111` | 7 |
 
-To get to 8, we need a fourth bit (`1000`).
+Three bits give me eight patterns, from 0 to 7. To write 8, I need a fourth bit (`1000`).
 
 ### Bits and bytes
 
@@ -32,7 +30,7 @@ A **byte** is 8 bits. As an unsigned integer, one byte ranges from `00000000` (0
 
 Integers commonly use 32 or 64 bits. With 32 bits, we can represent 2<sup>32</sup> distinct values, a little over 4 billion.
 
-## Representing text
+## Text and character encoding
 
 ### ASCII
 
@@ -46,7 +44,7 @@ ASCII stands for *American Standard Code for Information Interchange*. Each lowe
 | `H` | 72 | `01001000` | `h` | 104 | `01101000` |
 | `I` | 73 | `01001001` | `i` | 105 | `01101001` |
 
-Since `!` is 33, we can write `HI!` in three ways.
+The ASCII code for `!` is 33. Here’s `HI!` in characters, decimal and binary.
 
 ```text
    H        I        !
@@ -66,19 +64,19 @@ The code point for 😂 is `U+1F602`. In UTF-8, it takes four bytes.
 
 Read left to right as one unsigned binary number, those bits give 4,036,991,106. The same emoji can look different across platforms depending on the font or artwork.
 
-## Representing images, video and music
+## Images, video and music
 
 - **Images** are made up of pixels. In 24-bit RGB, each pixel uses three bytes, one each for red, green and blue. Each ranges from 0 to 255. For example, `(0, 0, 0)` is black and `(255, 255, 255)` is white.
 - **Video** is a sequence of still images shown in quick succession, say 30 frames per second.
 - **Music** can be represented by encoding the frequency, duration and loudness of each note.
 
-## Algorithms
+## Algorithms and efficiency
 
 **Input → Algorithm → Output**
 
 An algorithm is a set of step-by-step instructions for solving a problem. Code implements an algorithm in a programming language.
 
-We want our code to both give the correct result and use CPU time and memory efficiently.
+First, does the code give the correct result? Then, how much time and memory does it use?
 
 **Time complexity** describes how the number of steps grows with the size of the problem. Binary search halves the remaining search space at each step, so searching *n* sorted entries takes about log<sub>2</sub> *n* steps.
 
@@ -99,7 +97,9 @@ While there are pages left to search
 Quit
 ```
 
-The building blocks of a program are already here.
+### Building blocks of a program
+
+I can already spot the main building blocks in the phone book example.
 
 - **Functions** are actions, like picking up the phone book or calling someone.
 - **Arguments** are inputs to a function, like the phone number to call.
@@ -107,9 +107,11 @@ The building blocks of a program are already here.
 - **Boolean expressions** are yes-or-no questions. Is the person on this page?
 - **Loops** repeat steps. Here, I keep opening to the middle of the remaining pages.
 
-## C
+## C and Scratch
 
-The classic “hello, world” example from lecture.
+### Hello, world in C
+
+Here’s the classic “hello, world” example from lecture.
 
 ```c
 #include <stdio.h>
@@ -120,7 +122,7 @@ int main(void)
 }
 ```
 
-## Scratch
+### Scratch
 
 [Scratch](https://scratch.mit.edu/) is a graphical programming language developed at the MIT Media Lab.
 

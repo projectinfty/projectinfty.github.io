@@ -1,22 +1,11 @@
 ---
 import Library from "../layouts/Library.astro";
 import TrailCollection, { type Resource } from "../components/TrailCollection.astro";
-import log from "../data/log.json";
+import { trails, studyDays } from "../data/library";
 type Preview = { resources: Resource[]; sessions: Record<string, string[]> };
 const preview = import.meta.env.DEV
   ? Object.values(import.meta.glob<Preview>("../../.local/passport.json", { eager: true, import: "default" }))[0]
   : undefined;
-const studyDays: Record<string, string[]> = log.studyDays;
-const today = new Date();
-const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7 - 7 * 12);
-const days = Array.from({ length: 91 }, (_, index) => {
-  const date = new Date(monday);
-  date.setDate(date.getDate() + index);
-  return date;
-});
-const monthDay = (date: Date) => date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-const todayIndex = days.findLastIndex(day => day <= today);
 ---
 <Library title="Adventure Log" active="dashboard">
   <div class="ascent">
@@ -34,24 +23,70 @@ const todayIndex = days.findLastIndex(day => day <= today);
       </div>
     </section>
     {preview && <label class="preview-control"><input type="checkbox" id="preview" /> Preview sample collection</label>}
-    <div class="actual"><TrailCollection resources={log.resources} /></div>
+    <div class="actual"><TrailCollection resources={trails} /></div>
     {preview && <div class="samples"><p class="caption">Design preview with illustrative progress and completion dates.</p><TrailCollection resources={preview.resources} /></div>}
     <section class="activity">
       <h2>Study activity</h2>
-      <div class="range"><span>{monthDay(days[0])}</span><span>{monthDay(today)}</span></div>
-      {["actual", ...(preview ? ["samples"] : [])].map(mode => <div class={mode}>
-        <div class="calendar" role="img" aria-label={mode === "samples" ? "Sample study activity, thirteen weeks" : "Recorded study activity, thirteen weeks"}>
-          {days.map((day, index) => {
-            const entries = mode === "samples" ? preview?.sessions[todayIndex - index] : studyDays[day.toLocaleDateString("sv-SE")];
-            return <i data-count={Math.min(entries?.length ?? 0, 2)} style={day > today ? "visibility:hidden" : undefined} title={[monthDay(day), ...(entries ?? [])].join(", ")} />;
-          })}
-        </div>
-        {mode === "actual" && !Object.keys(studyDays).length && <p class="caption">No study dates recorded yet.</p>}
-      </div>)}
+      <div class="range"><span id="start"></span><span id="end"></span></div>
+      <div class="actual calendar" data-days={JSON.stringify(studyDays)}></div>
+      {preview && <div class="samples calendar" data-sample={JSON.stringify(preview.sessions)}></div>}
+      <div class="legend caption">
+        <span><i data-count="0"></i>None</span>
+        <span><i data-count="1"></i>1 resource</span>
+        <span><i data-count="2"></i>2+ resources</span>
+      </div>
+      <p class="caption" id="day-detail" aria-live="polite"></p>
+      <noscript>Enable JavaScript to view the study calendar.</noscript>
     </section>
-    <footer>Updated <time datetime={today.toLocaleDateString("sv-SE")}>{today.toLocaleDateString("en-US", { dateStyle: "medium" })}</time></footer>
+    <footer>Updated <time datetime={new Date().toISOString()}>{new Date().toLocaleDateString("en-US", { dateStyle: "medium" })}</time></footer>
   </div>
 </Library>
+<script>
+  const calendars = document.querySelectorAll<HTMLElement>(".calendar");
+  const detail = document.getElementById("day-detail")!;
+  const today = new Date();
+  const last = 84 + (today.getDay() + 6) % 7;
+  const format = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const dayKey = new Intl.DateTimeFormat("sv-SE");
+  function renderCalendar(calendar: HTMLElement) {
+    const sample = calendar.dataset.sample;
+    const records: Record<string, string[]> = JSON.parse(sample ?? calendar.dataset.days!);
+    let count = 0;
+    for (let i = 0; i < 91; i++) {
+      const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i - last);
+      if (i === 0) document.getElementById("start")!.textContent = format.format(date);
+      if (i === last) document.getElementById("end")!.textContent = format.format(date);
+      if (i > last) {
+        calendar.append(document.createElement("span"));
+        continue;
+      }
+      const entries = records[sample ? last - i : dayKey.format(date)] ?? [];
+      if (entries.length) count++;
+      const cell = document.createElement("button");
+      cell.dataset.count = String(Math.min(entries.length, 2));
+      const label = format.format(date) + " · " + (entries.join(", ") || "No study recorded");
+      cell.setAttribute("aria-label", label);
+      cell.title = label;
+      cell.tabIndex = entries.length ? 0 : -1;
+      const show = () => { detail.textContent = label; };
+      cell.onmouseenter = cell.onfocus = cell.onclick = show;
+      calendar.append(cell);
+    }
+    calendar.dataset.summary = count === 0 ? "No study dates recorded in this period." :
+      count + (count === 1 ? " study day" : " study days") + " in the last 13 weeks.";
+  }
+  function showSummary() {
+    const visible = Array.from(calendars).find(calendar => calendar.offsetWidth);
+    detail.textContent = visible?.dataset.summary ?? "";
+  }
+  for (const calendar of calendars) {
+    renderCalendar(calendar);
+    calendar.onmouseleave = showSummary;
+    calendar.onfocusout = showSummary;
+  }
+  document.getElementById("preview")?.addEventListener("change", showSummary);
+  showSummary();
+</script>
 <style>
   .ascent { margin-top: 2rem; }
   .map { background: #233530; color: #fffbf2; display: grid; grid-template-columns: 4fr 5fr; align-items: center; }
@@ -69,10 +104,15 @@ const todayIndex = days.findLastIndex(day => day <= today);
   .activity { margin-top: 2.5rem; }
   .ascent h2 { border: 0; padding: 0; }
   .range { display: flex; justify-content: space-between; margin: .8rem 0 .4rem; }
-  .calendar { display: grid; grid-template-rows: repeat(7,.65rem); grid-auto-flow: column; gap: 3px; }
-  .calendar i { background: #e4dfd2; border-radius: 2px; }
-  .calendar [data-count="1"] { background:#9ab6a4; }
-  .calendar [data-count="2"] { background:#376859; }
+  .ascent:has(#preview:checked) .samples.calendar { display: grid; }
+  .calendar { display: grid; grid-template-rows: repeat(7,1rem); grid-auto-flow: column; gap: 3px; }
+  .calendar.samples { display: none; }
+  .legend { display: flex; gap: 1rem; margin-top: .75rem; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: .8rem; height: .8rem; margin-right: .35rem; }
+  .activity :global([data-count]) { background: #e4dfd2; border: 0; padding: 0; border-radius: 2px; }
+  .calendar :global(button:is(:hover,:focus-visible)) { outline: 2px solid var(--accent); }
+  .activity :global([data-count="1"]) { background:#9ab6a4; }
+  .activity :global([data-count="2"]) { background:#376859; }
   .caption { color: #675d50; }
   @media(max-width: 40rem) { .map { grid-template-columns: 1fr; } .map-copy { padding: 1.4rem 1.4rem 0; } }
 </style>

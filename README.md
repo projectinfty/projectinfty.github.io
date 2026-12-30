@@ -1,19 +1,37 @@
 # Project Infinity
 
-[Library](https://projectinfty.github.io/) and [Adventure Log](https://projectinfty.github.io/dashboard/).
+[Library](https://projectinfty.github.io/) · [Adventure Log](https://projectinfty.github.io/dashboard/)
 
-## Update a note
+## Add a week or chapter
 
-1. Open `src/pages/library/cs50x/week-0.md` and edit the Markdown. For a new week, create a sibling Markdown file with the same layout and course fields, then change its title and body.
-2. Link a new note from “My notes” in `src/pages/library/cs50x.astro`. The filename supplies the URL. For example, `week-1.md` becomes `/library/cs50x/week-1/`.
-3. To add a new resource, create its library page and link it under its subject in `src/pages/index.astro`. Credit the source on the resource page. Review course sharing rules and attribution before adding material.
+Write once in `src/notes/<slug>/<unit>.md`, for example `src/notes/cs50x/week-1.md`.
 
-## Update the Log
+```markdown
+---
+title: "Week 1: C"
+draft: true
+studyDays: []
+---
 
-Edit `src/data/log.json`. Each resource has a title, kind, stage and list of artifacts. Optional progress uses `label`, `done` and `total`. On completion, add a `finished` date in YYYY-MM-DD format. Add `notes` and `repo` URLs to show their icons on the stamp. For a confirmed study day, add its YYYY-MM-DD key to `studyDays` with an array of the resource titles studied that day. The calendar uses the most recent thirteen weeks at build time.
+## First section
+
+### A closer look
+```
+
+Use lowercase hyphenated filenames. Notes sort numerically by filename. The outline uses second- and third-level headings. The URL is `/library/<slug>/<unit>/`.
+
+Drafts appear locally in the course listing. Remove `draft: true` after reviewing content and attribution to include the page in production and the Log. A committed draft is readable on public GitHub. Keep private work outside the repository.
+
+## Add a resource
+
+Add one entry to `resources` in [log.json](src/data/log.json) with `slug`, `subject`, `title`, `kind`, `credit` and `source`. The slug matches the notes folder. The catalog and resource page are generated. Add projects under `artifacts`.
+
+Set `active: true` to start before publishing a note. Otherwise the first published note starts the Log entry. Optional `stage` overrides the latest note. Use `progress` with label, done and total for a meter. Add a confirmed `finished` date and optional `repo` for the completion stamp.
+
+## Study activity
+
+Record confirmed dates in a note, e.g. `studyDays: ["2026-12-28", "2026-12-29"]`. For study without a note, add a date and resource titles to the top-level `studyDays` map in log.json. Each resource counts once per day. The calendar shows 13 weeks through today. Dates become public with the note or log.
 
 ## Preview and publish
 
-From this repository, use Node 26 and run `npm ci` on a fresh checkout. Run `npm run dev` to preview edits locally. Run `npm run build` to check the production pages.
-
-Review `git status` and `git diff`. Stage the files you intend to publish with `git add <paths>`, review `git diff --cached`, commit with `git commit -m "Describe the update"`, then run `git push origin main`. The [publication workflow](https://github.com/projectinfty/projectinfty.github.io/actions) builds the site and deploys it to GitHub Pages. Files in `.local/` are private design previews.
+Use Node 26 and run `npm ci` on a fresh checkout. Run `npm run dev` for local preview and `npm run build` to verify production pages. Review `git status` and `git diff`, stage selected files, and review `git diff --cached`. A push to main triggers [GitHub Pages deployment](https://github.com/projectinfty/projectinfty.github.io/actions). Sample data in .local/ is dev-only.

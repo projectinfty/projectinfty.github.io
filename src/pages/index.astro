@@ -1,21 +1,26 @@
 ---
+import { library } from "../data/library";
 import Library from "../layouts/Library.astro";
+const subjects = Map.groupBy(library, resource => resource.subjectId);
 ---
 <Library title="Library" active="catalog">
   <section class="intro">
-    <h1>Each summit reveals<br /><em>another summit.</em></h1>
-    <p>My self-study library in mathematics, statistics, and computer science. I collect courses, books, and papers here, alongside my notes and the things I build.</p>
+    <h1>Each summit reveals<br /><em>another climb.</em></h1>
+    <p>My self-study library in mathematics, statistics, and computer science. I collect courses, books, and papers here, alongside my notes and projects.</p>
   </section>
   <section id="catalog" aria-labelledby="catalog-title">
     <h2 id="catalog-title">Subject catalog</h2>
-    <section class="subject" id="computer-science">
-      <h3>Computer Science</h3>
-      <a class="entry" href="/library/cs50x/"><span>CS50x: Introduction to Computer Science</span><small>Harvard University, 2026</small><small class="format">course</small></a>
-      <a class="entry" href="/library/mit-6-006/"><span>MIT 6.006: Introduction to Algorithms</span><small>MIT OpenCourseWare, Spring 2020</small><small class="format">course</small></a>
-    </section>
-    <section class="subject" id="mathematics">
-      <h3>Mathematics</h3>
-      <a class="entry" href="/library/linear-algebra-done-right/"><span>Linear Algebra Done Right</span><small>Sheldon Axler, 4th edition (2024)</small><small class="format">book</small></a>
-    </section>
+    {Array.from(subjects, ([id, resources]) => (
+      <section class="subject" id={id}>
+        <h3>{resources[0].subject}</h3>
+        {resources.map(resource => (
+          <a class="entry" href={resource.href}>
+            <span>{resource.catalogTitle ?? resource.title}</span>
+            <small>{resource.credit}</small>
+            <small class="format">{resource.kind.toLowerCase()}</small>
+          </a>
+        ))}
+      </section>
+    ))}
   </section>
 </Library>

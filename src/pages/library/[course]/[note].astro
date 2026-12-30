@@ -1,0 +1,16 @@
+---
+import StudyNote from "../../../layouts/StudyNote.astro";
+import { library } from "../../../data/library";
+
+export function getStaticPaths() {
+  return library.flatMap(resource => resource.entries.map(note => ({
+    params: { course: resource.slug, note: note.id },
+    props: { resource, note },
+  })));
+}
+const { resource, note } = Astro.props;
+const { Content, getHeadings } = note.file;
+---
+<StudyNote title={note.title} course={resource.title} coursePath={resource.href} headings={getHeadings()}>
+  <Content />
+</StudyNote>

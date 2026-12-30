@@ -1,11 +1,96 @@
 ---
 import Library from "./Library.astro";
-const { title, course, coursePath } = Astro.props.frontmatter;
+import type { MarkdownHeading } from "astro";
+interface Props {
+  title: string;
+  course: string;
+  coursePath: string;
+  headings: MarkdownHeading[];
+}
+const { title, course, coursePath, headings } = Astro.props;
+const outline = headings.filter(({ depth }) => depth === 2 || depth === 3);
 ---
 <Library title={title} active="catalog">
-  <article class="resource study-note">
-    <a class="metadata" href={coursePath}>← {course}</a>
-    <h1>{title}</h1>
-    <slot />
-  </article>
+  <div class:list={["reading", { outlined: outline.length > 0 }]}>
+    {outline.length > 0 && <nav class="outline" aria-label="On this page">
+      <strong>On this page</strong>
+      <button type="button" aria-expanded="false">On this page</button>
+      {outline.map(({ text, slug, depth }) =>
+        <a href={`#${slug}`} class:list={{ subsection: depth === 3 }}>{text}</a>
+      )}
+    </nav>}
+    <article class="resource study-note">
+      <a class="metadata" href={coursePath}>← {course}</a>
+      <h1>{title}</h1>
+      <slot />
+    </article>
+  </div>
 </Library>
+<style>
+  .study-note { min-width: 0; }
+  .study-note :global(:is(h2,h3)) { scroll-margin-top: 2rem; }
+  .outline {
+    display: grid;
+    align-content: start;
+    gap: 0;
+    margin-top: 2rem;
+    font: .9rem/1.4 system-ui, sans-serif;
+  }
+  .outline button { display: none; }
+  @media (max-width: 51.999rem) {
+    .outline strong, .outline button[aria-expanded="false"] ~ a { display: none; }
+    .outline button { display: block; font: inherit; text-align: left; color: inherit; background: none; border: 0; border-bottom: 1px solid var(--rule); padding: .5rem 0; }
+    .outline button::after { content: "＋"; float: right; }
+    .outline button[aria-expanded="true"]::after { content: "−"; }
+  }
+  .outline strong { margin-bottom: .65rem; font: .8rem ui-monospace, monospace; }
+  .outline a { padding: .32rem .7rem; color: #786f62; border-left: 2px solid var(--rule); }
+  .outline .subsection { font-size: .82rem; padding-left: 1.5rem; }
+  .outline a[aria-current], .outline a:hover {
+    color: var(--accent);
+    border-color: currentColor;
+    text-decoration: none;
+  }
+  .outline a[aria-current] { font-weight: 600; }
+  @media (min-width: 52rem) {
+    .outlined { display: grid; grid-template-columns: 13rem minmax(0,1fr); gap: 3rem; }
+    .outline { position: sticky; top: 2rem; align-self: start; max-height: calc(100vh - 4rem); overflow: auto; }
+  }
+</style>
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(".outline a"));
+  const sections = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1)))!);
+  let current: HTMLAnchorElement | undefined;
+  function highlight() {
+    const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    const target = links.findIndex(link => link.hash === location.hash);
+    const visibleTarget = target >= 0 && sections[target].getBoundingClientRect().top >= 0;
+    const index = bottom
+      ? (visibleTarget ? target : links.length - 1)
+      : sections.findLastIndex(section => section.getBoundingClientRect().top <= 48);
+    const active = links[Math.max(0, index)];
+    if (active === current) return;
+    current?.removeAttribute("aria-current");
+    active.setAttribute("aria-current", "location");
+    current = active;
+    const panel = active.parentElement!;
+    if (getComputedStyle(panel).position === "sticky") {
+      const offset = active.getBoundingClientRect().top - panel.getBoundingClientRect().top;
+      if (offset < 0 || offset + active.offsetHeight > panel.clientHeight) {
+        panel.scrollTop += offset - panel.clientHeight / 2;
+      }
+    }
+  }
+  if (links.length) {
+    const toggle = document.querySelector<HTMLButtonElement>(".outline button")!;
+    toggle.onclick = () => toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
+    for (const link of links) {
+      link.onclick = () => toggle.setAttribute("aria-expanded", "false");
+    }
+    highlight();
+    window.addEventListener("hashchange", highlight);
+    window.addEventListener("scroll", highlight, { passive: true });
+    window.addEventListener("resize", highlight);
+    window.addEventListener("load", highlight);
+  }
+</script>

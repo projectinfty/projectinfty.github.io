@@ -1,0 +1,28 @@
+---
+import Library from "../../layouts/Library.astro";
+import { library } from "../../data/library";
+
+export function getStaticPaths() {
+  return library.map(resource => ({ params: { course: resource.slug }, props: { resource } }));
+}
+const { resource } = Astro.props;
+---
+<Library title={resource.title} active="catalog">
+  <article class="resource">
+    <a class="metadata" href={`/#${resource.subjectId}`}>← {resource.subject}</a>
+    <h1>{resource.kind === "Book" ? <i>{resource.title}</i> : (resource.sourceTitle ? resource.title : resource.catalogTitle ?? resource.title)}</h1>
+    <p class="credit">
+      <a href={resource.source}>{resource.sourceTitle ?? resource.credit}</a>
+      {resource.author && <><br />{resource.author}</>}
+    </p>
+    <section>
+      <h2>Notes</h2>
+      {resource.entries.map(note => <p><a href={note.href}>{note.title}</a>{note.draft && " · Draft"}</p>)}
+      {!resource.entries.length && <p>No notes published yet.</p>}
+    </section>
+    {resource.artifacts?.length > 0 && <section>
+      <h2>Projects</h2>
+      {resource.artifacts.map(project => <p><a href={project.href}>{project.title}</a> {project.description}</p>)}
+    </section>}
+  </article>
+</Library>
