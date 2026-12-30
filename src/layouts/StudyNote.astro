@@ -1,0 +1,11 @@
+---
+import Library from "./Library.astro";
+const { title, course, coursePath } = Astro.props.frontmatter;
+---
+<Library title={title} active="catalog">
+  <article class="resource study-note">
+    <a class="metadata" href={coursePath}>← {course}</a>
+    <h1>{title}</h1>
+    <slot />
+  </article>
+</Library>

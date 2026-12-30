@@ -1,0 +1,23 @@
+{
+  "resources": [
+    {
+      "title": "CS50x",
+      "kind": "Course",
+      "stage": "Week 0: Scratch (latest notes)",
+      "href": "/library/cs50x/",
+      "artifacts": [
+        {
+          "title": "Week 0: Scratch",
+          "kind": "Notes",
+          "href": "/library/cs50x/week-0/"
+        },
+        {
+          "title": "Dino Run",
+          "kind": "Scratch project",
+          "href": "https://scratch.mit.edu/projects/1454805589"
+        }
+      ]
+    }
+  ],
+  "studyDays": {}
+}

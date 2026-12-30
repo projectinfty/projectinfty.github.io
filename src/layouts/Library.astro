@@ -1,0 +1,22 @@
+---
+import "../styles/library.css";
+const { title, active } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | Project Infinity</title>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/"><img src="/A7.svg" width="44" height="44" alt="" />Project Infinity</a>
+      <nav aria-label="Main navigation">
+        <a href="/#catalog" aria-current={active === "catalog" ? "location" : undefined}>Library</a>
+        <a href="/dashboard/" aria-current={active === "dashboard" ? "page" : undefined}>Log</a>
+      </nav>
+    </header>
+    <main><slot /></main>
+  </body>
+</html>
