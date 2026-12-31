@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>Project Infinity</title>
+  <style>
+    path { stroke: #23312e; }
+    @media (prefers-color-scheme: dark) { path { stroke: #fffbf2; } }
+  </style>
+  <path d="M79 95 L52 71 L20 111 C-1 142 39 165 69 134
+           L94 108 L143 40 L182 112 C201 148 156 168 125 137 L109 122"
+        fill="none" stroke-width="18" stroke-linejoin="round"/>
+</svg>

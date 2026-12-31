@@ -1,26 +1,126 @@
 ---
 import { library } from "../data/library";
 import Library from "../layouts/Library.astro";
+
 const subjects = Map.groupBy(library, resource => resource.subjectId);
+const topics = new Set(library.flatMap(resource => resource.topics));
+const formats = new Set(library.map(resource => resource.kind));
+const statuses = new Set(library.map(resource => resource.status));
 ---
 <Library title="Library" active="catalog">
   <section class="intro">
     <h1>Each summit reveals<br /><em>another climb.</em></h1>
-    <p>My self-study library in mathematics, statistics, and computer science. I collect courses, books, and papers here, alongside my notes and projects.</p>
+    <p>In an age when AI can answer almost anything in seconds, I still find immense joy in figuring things out myself. This is my little corner of the internet, where I collect things that fascinate me, take my time learning them, and give myself the freedom to be a beginner, again and again.</p>
+    <a class="metadata byline" href="https://phoebeqikuang.github.io/">Phoebe Qi Kuang ↗</a>
   </section>
-  <section id="catalog" aria-labelledby="catalog-title">
-    <h2 id="catalog-title">Subject catalog</h2>
-    {Array.from(subjects, ([id, resources]) => (
-      <section class="subject" id={id}>
-        <h3>{resources[0].subject}</h3>
-        {resources.map(resource => (
-          <a class="entry" href={resource.href}>
-            <span>{resource.catalogTitle ?? resource.title}</span>
-            <small>{resource.credit}</small>
-            <small class="format">{resource.kind.toLowerCase()}</small>
-          </a>
-        ))}
-      </section>
-    ))}
+  <section id="catalog" aria-label="Library catalog">
+    <div class="bar" hidden>
+      <div class="actions">
+        <button id="subjects" aria-pressed="true">By subject</button>
+        <button id="formats" aria-pressed="false">By format</button>
+      </div>
+      <div class="filters">
+        <select aria-label="Filter by subject" id="topic">
+          <option value="">All subjects</option>
+          {Array.from(topics, topic => <option>{topic}</option>)}
+        </select>
+        <select aria-label="Filter by status" id="status">
+          <option value="">All stages</option>
+          {Array.from(statuses, status => <option>{status}</option>)}
+        </select>
+        <input type="search" aria-label="Search library" placeholder="Search the library" id="search" />
+      </div>
+    </div>
+    <div id="results" aria-live="polite">
+      {Array.from(subjects, ([id, resources]) => (
+        <section id={id} data-subject={resources[0].subject}>
+          <h2>{resources[0].subject}</h2>
+          {resources.map(resource => {
+            const internal = resource.hasPage;
+            return (
+              <div class="item" data-topics={JSON.stringify(resource.topics)} data-kind={resource.kind} data-stage={resource.status}>
+                <a href={internal ? resource.href : resource.source}>
+                  {resource.catalogTitle ?? resource.title}{!internal && " ↗"}
+                </a>
+                <small class:list={{ current: resource.status === "In progress" }}>{resource.status}</small>
+                <small class="credit">{resource.credit} · <span>{resource.kind}</span></small>
+              </div>
+            );
+          })}
+        </section>
+      ))}
+      {Array.from(formats, kind => <section hidden data-format={kind}><h2>{kind}s</h2></section>)}
+      <p id="empty" hidden>No matching entries. Try clearing a filter.</p>
+    </div>
   </section>
 </Library>
+<script>
+  const topic = document.querySelector<HTMLSelectElement>("#topic")!;
+  const status = document.querySelector<HTMLSelectElement>("#status")!;
+  const search = document.querySelector<HTMLInputElement>("#search")!;
+  const subjects = document.querySelector<HTMLButtonElement>("#subjects")!;
+  const formats = document.querySelector<HTMLButtonElement>("#formats")!;
+  const groups = Array.from(document.querySelectorAll<HTMLElement>("#results section"));
+  const items = Array.from(document.querySelectorAll<HTMLElement>(".item"), row => {
+    const topics: string[] = JSON.parse(row.dataset.topics!);
+    const text = [row.textContent, ...topics].join(" ").toLowerCase();
+    return { row, topics, text, kind: row.dataset.kind! };
+  });
+
+  function show(byFormat = formats.getAttribute("aria-pressed") === "true") {
+    subjects.setAttribute("aria-pressed", String(!byFormat));
+    formats.setAttribute("aria-pressed", String(byFormat));
+    const query = search.value.trim().toLowerCase();
+    const sections = new Map<string, HTMLElement>();
+    for (const group of groups) {
+      group.hidden = true;
+      const key = byFormat ? group.dataset.format : group.dataset.subject;
+      if (key) sections.set(key, group);
+    }
+    let matches = 0;
+    for (const { row, topics, text, kind } of items) {
+      row.hidden = Boolean((topic.value && !topics.includes(topic.value)) ||
+        (status.value && status.value !== row.dataset.stage) || !text.includes(query));
+      if (row.hidden) continue;
+      const primary = sections.has(topic.value) ? topic.value : topics[0];
+      const section = sections.get(byFormat ? kind : primary)!;
+      row.querySelector("span")!.textContent = byFormat ? topics.join(" / ") : kind;
+      section.append(row);
+      section.hidden = false;
+      matches++;
+    }
+    document.getElementById("empty")!.hidden = matches > 0;
+  }
+  subjects.onclick = () => show(false);
+  formats.onclick = () => show(true);
+  for (const control of [search, topic, status]) control.oninput = () => show();
+  document.querySelector<HTMLElement>(".bar")!.hidden = false;
+  show();
+</script>
+<style>
+  #catalog [hidden] { display: none; }
+  .intro { padding: 3rem 0 2.4rem; }
+  .intro h1 { font-size: clamp(2.7rem,6vw,4.2rem); }
+  .intro p { max-width: 63ch; }
+  .byline { display: inline-block; margin-top: 1rem; text-decoration-color: var(--rule); }
+  .bar, .actions, .filters { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+  .bar { border-block: 1px solid var(--rule); padding: 1rem 0; justify-content: space-between; }
+  .actions { gap: 1rem; }
+  button, select, input { font: .85rem/1.6 system-ui; color: inherit; background: transparent; border: none; border-radius: 0; padding: .25rem 0; }
+  button, select { cursor: pointer; }
+  button[aria-pressed=true] { box-shadow: 0 2px var(--accent); color: var(--accent); }
+  select, input { border-bottom: 1px solid var(--rule); max-width: 100%; }
+  input { width: 11rem; }
+  h2 { font-size: 1.65rem; border: 0; padding: 1.8rem 0 .4rem; }
+  .item { padding: 1rem 0; display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .item a { font-size: 1.16rem; text-decoration-color: var(--rule); }
+  .item small { font: .78rem/1.6 ui-monospace, monospace; color: #675d50; }
+  .item .credit { grid-column: 1/-1; }
+  .item .current { color: var(--accent); }
+  @media (max-width: 38rem) {
+    .item { grid-template-columns: 1fr; }
+    .intro { padding: 2rem 0; }
+    input { width: 100%; }
+    .filters { gap: .4rem; }
+  }
+</style>

@@ -39,6 +39,170 @@
       "source": "https://linear.axler.net/",
       "sourceTitle": "Author’s book site",
       "author": "Sheldon Axler"
+    },
+    {
+      "slug": "mathematics-for-machine-learning",
+      "subject": "Mathematics",
+      "title": "Mathematics for Machine Learning",
+      "kind": "Book",
+      "credit": "Deisenroth, Faisal & Ong",
+      "source": "https://mml-book.com/",
+      "related": [
+        "Machine Learning"
+      ]
+    },
+    {
+      "slug": "stat-110",
+      "subject": "Statistics",
+      "title": "Introduction to Probability",
+      "kind": "Course",
+      "credit": "Harvard Stat 110 · Joe Blitzstein",
+      "source": "https://stat110.hsites.harvard.edu/"
+    },
+    {
+      "slug": "google-machine-learning",
+      "subject": "Machine Learning",
+      "title": "Google Machine Learning",
+      "kind": "Course",
+      "credit": "Google for Developers",
+      "source": "https://developers.google.cn/machine-learning",
+      "repo": "https://github.com/projectinfty/google-machine-learning",
+      "units": [
+        {
+          "group": "Foundations",
+          "title": "Introduction to Machine Learning",
+          "source": "https://developers.google.cn/machine-learning/intro-to-ml"
+        },
+        {
+          "group": "Foundations",
+          "title": "Machine Learning Crash Course",
+          "source": "https://developers.google.cn/machine-learning/crash-course"
+        },
+        {
+          "group": "Foundations",
+          "title": "Problem Framing",
+          "source": "https://developers.google.cn/machine-learning/problem-framing"
+        },
+        {
+          "group": "Foundations",
+          "title": "Managing ML Projects",
+          "source": "https://developers.google.cn/machine-learning/managing-ml-projects"
+        },
+        {
+          "group": "Advanced courses",
+          "title": "Decision Forests",
+          "source": "https://developers.google.cn/machine-learning/decision-forests"
+        },
+        {
+          "group": "Advanced courses",
+          "title": "Recommendation Systems",
+          "source": "https://developers.google.cn/machine-learning/recommendation"
+        },
+        {
+          "group": "Advanced courses",
+          "title": "Clustering",
+          "source": "https://developers.google.cn/machine-learning/clustering"
+        },
+        {
+          "group": "Advanced courses",
+          "title": "Generative Adversarial Networks",
+          "source": "https://developers.google.cn/machine-learning/gan"
+        },
+        {
+          "group": "Guides",
+          "title": "Rules of ML",
+          "source": "https://developers.google.cn/machine-learning/guides/rules-of-ml"
+        },
+        {
+          "group": "Guides",
+          "title": "People + AI Guidebook",
+          "source": "https://pair.withgoogle.com/guidebook/"
+        },
+        {
+          "group": "Guides",
+          "title": "Text Classification",
+          "source": "https://developers.google.cn/machine-learning/guides/text-classification"
+        },
+        {
+          "group": "Guides",
+          "title": "Good Data Analysis",
+          "source": "https://developers.google.cn/machine-learning/guides/good-data-analysis"
+        },
+        {
+          "group": "Guides",
+          "title": "Deep Learning Tuning Playbook",
+          "source": "https://developers.google.cn/machine-learning/guides/deep-learning-tuning-playbook"
+        },
+        {
+          "group": "Guides",
+          "title": "Data Traps",
+          "source": "https://developers.google.cn/machine-learning/guides/data-traps"
+        },
+        {
+          "group": "Guides",
+          "title": "Intro to Responsible AI",
+          "source": "https://developers.google.cn/machine-learning/guides/intro-responsible-ai"
+        },
+        {
+          "group": "Guides",
+          "title": "Adversarial Testing for Generative AI",
+          "source": "https://developers.google.cn/machine-learning/guides/adv-testing"
+        },
+        {
+          "group": "Glossaries",
+          "title": "Fundamentals of machine learning",
+          "source": "https://developers.google.cn/machine-learning/glossary/fundamentals"
+        },
+        {
+          "group": "Glossaries",
+          "title": "Decision forests",
+          "source": "https://developers.google.cn/machine-learning/glossary/df"
+        },
+        {
+          "group": "Glossaries",
+          "title": "Clustering",
+          "source": "https://developers.google.cn/machine-learning/glossary/clustering"
+        },
+        {
+          "group": "Glossaries",
+          "title": "Full glossary",
+          "source": "https://developers.google.cn/machine-learning/glossary"
+        }
+      ]
+    },
+    {
+      "slug": "cs229",
+      "subject": "Machine Learning",
+      "title": "Machine Learning",
+      "kind": "Course",
+      "credit": "Stanford CS229",
+      "source": "https://cs229.stanford.edu/",
+      "related": [
+        "Statistics",
+        "Computer Science"
+      ]
+    },
+    {
+      "slug": "understanding-deep-learning",
+      "subject": "Deep Learning",
+      "title": "Understanding Deep Learning",
+      "kind": "Book",
+      "credit": "Simon J. D. Prince",
+      "source": "https://udlbook.github.io/udlbook/",
+      "related": [
+        "Machine Learning"
+      ]
+    },
+    {
+      "slug": "cs236",
+      "subject": "Generative Modeling",
+      "title": "Deep Generative Models",
+      "kind": "Course",
+      "credit": "Stanford CS236",
+      "source": "https://deepgenerativemodels.github.io/",
+      "related": [
+        "Deep Learning"
+      ]
     }
   ],
   "studyDays": {}

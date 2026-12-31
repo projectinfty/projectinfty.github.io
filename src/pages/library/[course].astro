@@ -6,6 +6,7 @@ export function getStaticPaths() {
   return library.map(resource => ({ params: { course: resource.slug }, props: { resource } }));
 }
 const { resource } = Astro.props;
+const groups = Map.groupBy(resource.units ?? [], unit => unit.group);
 ---
 <Library title={resource.title} active="catalog">
   <article class="resource">
@@ -15,14 +16,35 @@ const { resource } = Astro.props;
       <a href={resource.source}>{resource.sourceTitle ?? resource.credit}</a>
       {resource.author && <><br />{resource.author}</>}
     </p>
-    <section>
+    {resource.repo && <p class="repository"><a href={resource.repo}>Code and notebooks on GitHub ↗</a></p>}
+    {groups.size > 0 && <section>
+      <h2>Course outline</h2>
+      {Array.from(groups, ([group, units]) => (
+        <div class="unit-group">
+          <h3>{group}</h3>
+          <ul>
+            {units.map(unit => <li><a href={unit.source}>{unit.title} ↗</a></li>)}
+          </ul>
+        </div>
+      ))}
+    </section>}
+    {(!groups.size || resource.entries.length > 0) && <section>
       <h2>Notes</h2>
       {resource.entries.map(note => <p><a href={note.href}>{note.title}</a>{note.draft && " · Draft"}</p>)}
       {!resource.entries.length && <p>No notes published yet.</p>}
-    </section>
-    {resource.artifacts?.length > 0 && <section>
+    </section>}
+    {Boolean(resource.artifacts?.length) && <section>
       <h2>Projects</h2>
       {resource.artifacts.map(project => <p><a href={project.href}>{project.title}</a> {project.description}</p>)}
     </section>}
   </article>
 </Library>
+<style>
+  .repository { margin: -1.8rem 0 2rem; }
+  .unit-group { margin-top: 1.6rem; display: grid; grid-template-columns: 12rem 1fr; gap: .5rem; }
+  .unit-group h3 { color: var(--accent); font-size: 1.15rem; }
+  .unit-group ul { list-style: none; padding: 0; margin: 0; }
+  .unit-group li { margin-bottom: .7rem; }
+  .unit-group a { text-decoration-color: var(--rule); }
+  @media (max-width: 40rem) { .unit-group { grid-template-columns: 1fr; } }
+</style>

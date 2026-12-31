@@ -5,6 +5,8 @@ type Project = { title: string; kind: string; href: string; description?: string
 type Resource = {
   slug: string;
   subject: string;
+  related?: string[];
+  units?: { group: string; title: string; source: string }[];
   title: string;
   catalogTitle?: string;
   credit: string;
@@ -35,12 +37,21 @@ const notes = Object.entries(files).flatMap(([path, file]) => {
   return [{ slug, id, title, draft, studyDays, href: `/library/${slug}/${id}/`, file }];
 }).sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
 
-export const library = resources.map(resource => ({
-  ...resource,
-  href: `/library/${resource.slug}/`,
-  subjectId: resource.subject.toLowerCase().replace(/\s+/g, "-"),
-  entries: notes.filter(note => note.slug === resource.slug),
-}));
+export const library = resources.map(resource => {
+  const entries = notes.filter(note => note.slug === resource.slug);
+  const started = resource.active || resource.artifacts?.length || entries.some(note => !note.draft);
+  const status = started && !resource.finished ? "In progress" : "On the shelf";
+  const hasPage = Boolean(started || resource.finished || resource.units?.length || resource.repo || entries.length);
+  return {
+    ...resource,
+    status,
+    hasPage,
+    topics: [resource.subject, ...(resource.related ?? [])],
+    href: `/library/${resource.slug}/`,
+    subjectId: resource.subject.toLowerCase().replace(/\s+/g, "-"),
+    entries,
+  };
+});
 
 export const studyDays: Record<string, string[]> = {};
 function record(date: string, title: string) {

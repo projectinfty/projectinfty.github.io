@@ -26,19 +26,13 @@ const preview = import.meta.env.DEV
     <div class="actual"><TrailCollection resources={trails} /></div>
     {preview && <div class="samples"><p class="caption">Design preview with illustrative progress and completion dates.</p><TrailCollection resources={preview.resources} /></div>}
     <section class="activity">
-      <h2>Study activity</h2>
+      <h2>Footprints</h2>
       <div class="range"><span id="start"></span><span id="end"></span></div>
       <div class="actual calendar" data-days={JSON.stringify(studyDays)}></div>
       {preview && <div class="samples calendar" data-sample={JSON.stringify(preview.sessions)}></div>}
-      <div class="legend caption">
-        <span><i data-count="0"></i>None</span>
-        <span><i data-count="1"></i>1 resource</span>
-        <span><i data-count="2"></i>2+ resources</span>
-      </div>
       <p class="caption" id="day-detail" aria-live="polite"></p>
       <noscript>Enable JavaScript to view the study calendar.</noscript>
     </section>
-    <footer>Updated <time datetime={new Date().toISOString()}>{new Date().toLocaleDateString("en-US", { dateStyle: "medium" })}</time></footer>
   </div>
 </Library>
 <script>
@@ -63,7 +57,7 @@ const preview = import.meta.env.DEV
       const entries = records[sample ? last - i : dayKey.format(date)] ?? [];
       if (entries.length) count++;
       const cell = document.createElement("button");
-      cell.dataset.count = String(Math.min(entries.length, 2));
+      cell.dataset.count = String(Math.min(entries.length, 4));
       const label = format.format(date) + " · " + (entries.join(", ") || "No study recorded");
       cell.setAttribute("aria-label", label);
       cell.title = label;
@@ -98,21 +92,20 @@ const preview = import.meta.env.DEV
   .samples {display:none;}
   .ascent:has(#preview:checked) .actual {display:none;}
   .ascent:has(#preview:checked) .samples {display:block;}
-  .preview-control, footer {display:block; font: .8rem/1.5 ui-monospace, monospace; padding:1rem 0; color:#675d50;}
+  .preview-control {display:block; font: .8rem/1.5 ui-monospace, monospace; padding:1rem 0; color:#675d50;}
   .preview-control {cursor:pointer;}
-  footer {margin-top:2rem;border-top:1px solid var(--rule);}
   .activity { margin-top: 2.5rem; }
   .ascent h2 { border: 0; padding: 0; }
   .range { display: flex; justify-content: space-between; margin: .8rem 0 .4rem; }
   .ascent:has(#preview:checked) .samples.calendar { display: grid; }
   .calendar { display: grid; grid-template-rows: repeat(7,1rem); grid-auto-flow: column; gap: 3px; }
   .calendar.samples { display: none; }
-  .legend { display: flex; gap: 1rem; margin-top: .75rem; flex-wrap: wrap; }
-  .legend i { display: inline-block; width: .8rem; height: .8rem; margin-right: .35rem; }
   .activity :global([data-count]) { background: #e4dfd2; border: 0; padding: 0; border-radius: 2px; }
   .calendar :global(button:is(:hover,:focus-visible)) { outline: 2px solid var(--accent); }
-  .activity :global([data-count="1"]) { background:#9ab6a4; }
-  .activity :global([data-count="2"]) { background:#376859; }
+  .activity :global([data-count="1"]) { background: #a6c4ad; }
+  .activity :global([data-count="2"]) { background: #70a28b; }
+  .activity :global([data-count="3"]) { background: #407761; }
+  .activity :global([data-count="4"]) { background: #203f36; }
   .caption { color: #675d50; }
   @media(max-width: 40rem) { .map { grid-template-columns: 1fr; } .map-copy { padding: 1.4rem 1.4rem 0; } }
 </style>

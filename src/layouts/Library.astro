@@ -1,22 +1,31 @@
 ---
 import "../styles/library.css";
 const { title, active } = Astro.props;
+const updated = new Date();
+const year = updated.getUTCFullYear();
+const years = year > 2026 ? `2026–${year}` : "2026";
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title} | Project Infinity</title>
   </head>
   <body>
     <header>
       <a class="brand" href="/"><img src="/A7.svg" width="44" height="44" alt="" />Project Infinity</a>
       <nav aria-label="Main navigation">
-        <a href="/#catalog" aria-current={active === "catalog" ? "location" : undefined}>Library</a>
+        <a href="/" aria-current={active === "catalog" ? "location" : undefined}>Library</a>
         <a href="/dashboard/" aria-current={active === "dashboard" ? "page" : undefined}>Log</a>
+        <a href="/resources/" aria-current={active === "resources" ? "page" : undefined}>Resources</a>
       </nav>
     </header>
     <main><slot /></main>
+    <footer class="site-footer metadata">
+      <span>© {years} <a href="https://phoebeqikuang.github.io/">Phoebe Qi Kuang ↗</a></span>
+      <span>Updated <time datetime={updated.toISOString()}>{updated.toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "UTC" })}</time></span>
+    </footer>
   </body>
 </html>

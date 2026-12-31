@@ -24,11 +24,11 @@ Drafts appear locally in the course listing. Remove `draft: true` after reviewin
 
 ## Add a resource
 
-Add one entry to `resources` in [log.json](src/data/log.json) with `slug`, `subject`, `title`, `kind`, `credit` and `source`. The slug matches the notes folder. The catalog and resource page are generated. Add projects under `artifacts`.
+Add one entry to `resources` in [log.json](src/data/log.json) with `slug`, `subject`, `title`, `kind`, `credit` and `source`. The slug matches the notes folder. The catalog and resource page are generated. Use `related` for additional subjects, `repo` for a companion repository, and `artifacts` for projects. For a series, list each unit’s group, title and source under `units`. See Google Machine Learning for an example.
 
 Set `active: true` to start before publishing a note. Otherwise the first published note starts the Log entry. Optional `stage` overrides the latest note. Use `progress` with label, done and total for a meter. Add a confirmed `finished` date and optional `repo` for the completion stamp.
 
-## Study activity
+## Footprints
 
 Record confirmed dates in a note, e.g. `studyDays: ["2026-12-28", "2026-12-29"]`. For study without a note, add a date and resource titles to the top-level `studyDays` map in log.json. Each resource counts once per day. The calendar shows 13 weeks through today. Dates become public with the note or log.
 
